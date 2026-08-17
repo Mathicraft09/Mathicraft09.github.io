@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import ReactMarkdown from 'react-markdown'; 
 import KanbanMarkdown from './README_projet/kanban_readme.md?raw'; 
 import EcoTrackerMarkdown from './README_projet/eco-tracker.md?raw'; 
+import GameOfLifeMarkdown from './README_projet/game-of-life.md?raw'; 
 import './Projet.css';
 
 interface ProjetProps {
@@ -9,7 +10,7 @@ interface ProjetProps {
   setTargetAnchor: Dispatch<SetStateAction<string | null>>;
 }
 
-function Projet({}: ProjetProps) {
+function Projet(_props: ProjetProps) {
     return (
         <main>
         <div className="projets">
@@ -61,6 +62,26 @@ function Projet({}: ProjetProps) {
                     <a className="link-btn" href="https://github.com/Mathicraft09/Eco-Tracker" target="_blank" rel="noopener noreferrer">
                       GitHub
                     </a>
+                </article>
+                <article id="game-of-life">
+                    <h3>
+                        Jeu de la Vie de Conway
+                    </h3>
+                    <p>
+                        Automate cellulaire en C++ avec interface graphique Raylib.
+                    </p>
+                    <div>
+                        <details>
+                            <summary>
+                                Voir le README du projet
+                            </summary>
+                            <div>
+                                <ReactMarkdown>
+                                    {GameOfLifeMarkdown}
+                                </ReactMarkdown>
+                            </div>
+                        </details>
+                    </div>
                 </article>
             </section>
         </div>
