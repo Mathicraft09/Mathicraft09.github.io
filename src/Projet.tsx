@@ -1,94 +1,48 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import KanbanMarkdown from './README_projet/kanban_readme.md?raw';
-import EcoTrackerMarkdown from './README_projet/eco-tracker.md?raw';
-import GameOfLifeMarkdown from './README_projet/game-of-life.md?raw';
+import { PROJETS } from './projets';
 import './Projet.css';
 
-interface ProjetProps {
-    targetAnchor: string | null;
-    setTargetAnchor: Dispatch<SetStateAction<string | null>>;
-}
+function Projet() {
+    // /#/projets/game-of-life → id = "game-of-life"
+    const { id } = useParams();
 
-function Projet(_props: ProjetProps) {
+    // Quand on arrive depuis l'Accueil, on descend jusqu'au projet choisi
+    useEffect(() => {
+        if (!id) { window.scrollTo(0, 0); return; }
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, [id]);
+
     return (
-        <main>
-            <div className="projets">
-                <h2>Mes Projets</h2>
-                <section>
-                    <article id="gestionnaire-kanban">
-                        <h3>
-                            Kanban
-                        </h3>
-                        <p>
-                            Gestionnaire de Note personnelle stocker en localStorage.
-                        </p>
-                        <div>
-                            <details>
-                                <summary>
-                                    Voir le README du projet
-                                </summary>
-                                <div>
-                                    <ReactMarkdown>
-                                        {KanbanMarkdown}
-                                    </ReactMarkdown>
-                                </div>
-                            </details>
-
+        <div className="projets">
+            <h2>Mes Projets</h2>
+            <section>
+                {PROJETS.map(p => (
+                    <article id={p.id} key={p.id} className={p.id === id ? 'cible' : undefined}>
+                        <h3>{p.titre}</h3>
+                        <p>{p.description}</p>
+                        {/* le README est ouvert d'office pour le projet ciblé */}
+                        <details open={p.id === id}>
+                            <summary>Voir le README du projet</summary>
+                            <div>
+                                <ReactMarkdown>{p.readme}</ReactMarkdown>
+                            </div>
+                        </details>
+                        <div className="boutons">
+                            <a className="link-btn" href={p.github} target="_blank" rel="noopener noreferrer">
+                                GitHub
+                            </a>
+                            {p.demo && (
+                                <a className="link-btn" href={p.demo} target="_blank" rel="noopener noreferrer">
+                                    Démo en ligne
+                                </a>
+                            )}
                         </div>
-                        <a className="link-btn" href="https://github.com/Mathicraft09/Kanban" target="_blank" rel="noopener noreferrer">
-                            GitHub
-                        </a>
                     </article>
-                    <article id="eco-tracker">
-                        <h3>
-                            Eco-Tracker
-                        </h3>
-                        <p>
-                            Gestionnaire de Budget.
-                        </p>
-                        <div>
-                            <details>
-                                <summary>
-                                    Voir le README du projet
-                                </summary>
-                                <div>
-                                    <ReactMarkdown>
-                                        {EcoTrackerMarkdown}
-                                    </ReactMarkdown>
-                                </div>
-                            </details>
-                        </div>
-                        <a className="link-btn" href="https://github.com/Mathicraft09/Eco-Tracker" target="_blank" rel="noopener noreferrer">
-                            GitHub
-                        </a>
-                    </article>
-                    <article id="game-of-life">
-                        <h3>
-                            Jeu de la Vie de Conway
-                        </h3>
-                        <p>
-                            Automate cellulaire en C++ avec interface graphique Raylib.
-                        </p>
-                        <div>
-                            <details>
-                                <summary>
-                                    Voir le README du projet
-                                </summary>
-                                <div>
-                                    <ReactMarkdown>
-                                        {GameOfLifeMarkdown}
-                                    </ReactMarkdown>
-                                </div>
-                            </details>
-                        </div>
-                        <a className="link-btn" href="https://github.com/Mathicraft09/GameOfLife" target="_blank" rel="noopener noreferrer">
-                            GitHub
-                        </a>
-                    </article>
-                </section>
-            </div>
-        </main>
+                ))}
+            </section>
+        </div>
     )
 }
 

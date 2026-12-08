@@ -60,3 +60,24 @@
   border: 1px solid var(--border-color);
   color: var(--text-primary);
 }
+
+/* Projet ciblé depuis l'Accueil (/#/projets/<id>) */
+.projets article.cible {
+  outline: 3px solid var(--link-color);
+  outline-offset: 2px;
+}
+.projets article { scroll-margin-top: 1rem; }
+
+.projets .boutons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Les README contiennent du code et des tableaux : on évite qu'ils débordent */
+.projets article details pre,
+.projets article details table {
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
+}
