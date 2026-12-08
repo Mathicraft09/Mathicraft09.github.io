@@ -1,11 +1,8 @@
+import { Link } from 'react-router-dom';
+import { PROJETS } from './projets';
 import './Accueil.css';
-import './Projet.tsx';
 
-type AccueilProps = {
-  onSelectProjet: (anchorId: string) => void;
-};
-
-function Accueil({ onSelectProjet }: AccueilProps) {
+function Accueil() {
   return (
     <>
       <div className="conteneur-princ">
@@ -34,46 +31,21 @@ function Accueil({ onSelectProjet }: AccueilProps) {
                 <tr>
                   <th>Nom</th>
                   <th>Description</th>
-                  <th>Lien GitHub</th>
+                  <th>Détails</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Kanban Basique</td>
-                  <td>Petit gestionnaire de note et React en localStorage</td>
-                  <td>
-                    <button
-                      className="link-btn"
-                      onClick={() => onSelectProjet('gestionnaire-kanban')}
-                    >
-                      Kanban
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Eco-Tracker</td>
-                  <td>Petit gestionnaire de budget en Svelte</td>
-                  <td>
-                    <button
-                      className="link-btn"
-                      onClick={() => onSelectProjet('eco-tracker')}
-                    >
-                      Eco-Tracker
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Game of Life</td>
-                  <td>Petit jeu de la vie en c++</td>
-                  <td>
-                    <button
-                      className="link-btn"
-                      onClick={() => onSelectProjet('game-of-life')}
-                    >
-                      Game of Life
-                    </button>
-                  </td>
-                </tr>
+                {PROJETS.map(p => (
+                  <tr key={p.id}>
+                    <td>{p.nom}</td>
+                    <td>{p.resume}</td>
+                    <td>
+                      <Link className="link-btn" to={`/projets/${p.id}`}>
+                        {p.nom}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

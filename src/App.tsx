@@ -1,63 +1,54 @@
 import { useState, useEffect } from "react";
+import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import "./App.css"
 import Accueil from './Accueil';
 import Projet from './Projet.tsx'
 import Lien from './Lien.tsx'
 
+type Theme = "light" | "dark";
+
+// Thème initial : celui enregistré, sinon celui du système
+function themeInitial(): Theme {
+  try {
+    const t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") return t;
+  } catch { /* localStorage indisponible */ }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function App() {
-  const [currentPage, setCurrentPage] = useState<number>(0);
-  // État pour savoir vers quelle ancre aller sur la page Projet
-  const [targetAnchor, setTargetAnchor] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  // Fonction pour aller sur la page Projet + ouvrir l'ancre
-  const handleGoToProjet = (anchorId: string) => {
-    setTargetAnchor(anchorId);
-    setCurrentPage(1); // On bascule sur la page Projet
-  };
+  const [theme, setTheme] = useState<Theme>(themeInitial);
+
   useEffect(() => {
-    if (theme === "dark") {
-      document.body.classList.add("dark-theme");
-    } else {
-      document.body.classList.remove("dark-theme");
-    }
+    document.body.classList.toggle("dark-theme", theme === "dark");
+    try { localStorage.setItem("theme", theme); } catch { /* ignore */ }
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme(prev => (prev === "light" ? "dark" : "light"));
-  };
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 1:
-        // On passe targetAnchor à Projet
-        return <Projet targetAnchor={targetAnchor} setTargetAnchor={setTargetAnchor} />;
-      case 2:
-        return <Lien />;
-      case 0:
-      default:
-        // On passe la fonction à Accueil
-        return <Accueil onSelectProjet={handleGoToProjet} />;
-    }
-  };
+  const toggleTheme = () => setTheme(prev => (prev === "light" ? "dark" : "light"));
 
   return (
     <>
       <header className="app-header header-container">
-        <h1 className="header-logo" onClick={() => { setCurrentPage(0); setTargetAnchor(null); }} style={{ cursor: "pointer" }}>
-          Mathieu Abbet
-        </h1>
-        <div className="nav-menu">
-          <button className="nav-link" onClick={() => { setCurrentPage(1); setTargetAnchor(null); }}>Mes Projets</button>
-          <button className="nav-link" onClick={() => { setCurrentPage(2); setTargetAnchor(null); }}>Mes Liens</button>
-          <button className="theme-toogle-btn" onClick={toggleTheme}>
+        <Link to="/" className="header-logo">
+          <h1>Mathieu Abbet</h1>
+        </Link>
+        <nav className="nav-menu">
+          <NavLink className="nav-link" to="/projets">Mes Projets</NavLink>
+          <NavLink className="nav-link" to="/liens">Mes Liens</NavLink>
+          <button className="theme-toggle-btn" onClick={toggleTheme} aria-label="Changer de thème">
             {theme === "light" ? "Dark" : "Light"}
-          </button>        
-        
-        </div>
+          </button>
+        </nav>
       </header>
 
       <main>
-        {renderPage()}
+        <Routes>
+          <Route path="/" element={<Accueil />} />
+          <Route path="/projets" element={<Projet />} />
+          <Route path="/projets/:id" element={<Projet />} />
+          <Route path="/liens" element={<Lien />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
 
       <footer>
@@ -65,4 +56,6 @@ function App() {
       </footer>
     </>
   );
-}export default App;
+}
+
+export default App;
